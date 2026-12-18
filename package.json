@@ -1,0 +1,68 @@
+{
+    "name": "@eklundlabs/monitoring-nextjs",
+    "version": "0.1.0",
+    "description": "Send a Next.js app's requests, queries and errors to Eklund Labs Monitoring",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/eklundlabs/monitoring-nextjs.git"
+    },
+    "homepage": "https://monitoring.eklundlabs.dev",
+    "keywords": [
+        "nextjs",
+        "monitoring",
+        "opentelemetry",
+        "apm",
+        "errors"
+    ],
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist"
+    ],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "edge-light": "./dist/edge.js",
+            "worker": "./dist/edge.js",
+            "workerd": "./dist/edge.js",
+            "default": "./dist/index.js"
+        }
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "bin": {
+        "eklundlabs-monitoring": "./dist/cli.js"
+    },
+    "scripts": {
+        "build": "rm -rf dist && tsc -p tsconfig.build.json",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    },
+    "engines": {
+        "node": ">=18.18"
+    },
+    "peerDependencies": {
+        "next": ">=15.0.0"
+    },
+    "dependencies": {
+        "@opentelemetry/api": "~1.9.0",
+        "@opentelemetry/api-logs": ">=0.200.0 <0.224.0",
+        "@opentelemetry/instrumentation": ">=0.223.0 <0.224.0",
+        "@opentelemetry/instrumentation-mysql2": "~0.69.0",
+        "@opentelemetry/instrumentation-pg": "~0.75.0",
+        "@opentelemetry/resources": ">=2.0.0 <2.12.0",
+        "@opentelemetry/sdk-logs": ">=0.200.0 <0.224.0",
+        "@opentelemetry/sdk-metrics": ">=2.0.0 <2.12.0",
+        "@opentelemetry/sdk-trace-base": ">=2.0.0 <2.12.0",
+        "@vercel/otel": "~2.3.0"
+    },
+    "devDependencies": {
+        "@opentelemetry/context-async-hooks": ">=2.0.0 <2.12.0",
+        "@types/node": "^22",
+        "next": "^16",
+        "typescript": "^5",
+        "vitest": "^4"
+    }
+}
