@@ -6,9 +6,13 @@ type WaitUntil = (promise: Promise<unknown>) => void;
 type Global = typeof globalThis & Record<symbol, unknown>;
 
 const ROOTS = Symbol.for('@eklundlabs/monitoring-nextjs/roots');
+const REQUESTS = Symbol.for('@eklundlabs/monitoring-nextjs/requests');
 
 /** Requests whose span never ends shouldn't keep memory forever. */
 const MAX_OPEN_ROOTS = 1000;
+
+/** How many recent requests the log count is remembered for. */
+const MAX_RECENT_REQUESTS = 1000;
 
 /**
  * The open request span of each trace. Kept on globalThis because Next.js
@@ -20,6 +24,26 @@ export function openRoots(): Map<string, Span> {
     g[ROOTS] ??= new Map<string, Span>();
 
     return g[ROOTS] as Map<string, Span>;
+}
+
+/**
+ * Recent requests by trace id, with how many log lines each has recorded.
+ * A request stays here after its span ends, so lines logged in after() are
+ * still recorded; logging outside a request isn't.
+ */
+export function recentRequests(): Map<string, number> {
+    const g = globalThis as Global;
+    g[REQUESTS] ??= new Map<string, number>();
+
+    return g[REQUESTS] as Map<string, number>;
+}
+
+function remember<T>(map: Map<string, T>, key: string, value: T, max: number): void {
+    if (!map.has(key) && map.size >= max) {
+        map.delete(map.keys().next().value as string);
+    }
+
+    map.set(key, value);
 }
 
 /**
@@ -67,13 +91,13 @@ export class MonitoringSpanProcessor implements SpanProcessor {
         this.inner.onStart(span, context);
 
         if (isRequestSpan(span)) {
-            const roots = openRoots();
+            const { traceId } = span.spanContext();
 
-            if (roots.size >= MAX_OPEN_ROOTS) {
-                roots.delete(roots.keys().next().value as string);
+            remember(openRoots(), traceId, span, MAX_OPEN_ROOTS);
+
+            if (!recentRequests().has(traceId)) {
+                remember(recentRequests(), traceId, 0, MAX_RECENT_REQUESTS);
             }
-
-            roots.set(span.spanContext().traceId, span);
         }
     }
 

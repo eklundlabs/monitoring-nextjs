@@ -48,6 +48,9 @@ steps 2 to 4.
 - Queries made with `pg` or `mysql2`, and so with Drizzle, Kysely or Knex on top of them.
 - Outgoing `fetch` calls, without their query strings.
 - Work in `after()`, as part of the request it belongs to.
+- `console.warn` and `console.error` during a request, as that request's logs. A request
+  keeps 100 lines of at most 1,000 characters each. With `logs: 'all'`, `console.log`,
+  `console.info` and `console.debug` are kept too. The console prints as before.
 
 On serverless hosts the data is sent when each request is done, through the host's
 `waitUntil`, so it isn't lost when the function is frozen.
@@ -72,6 +75,7 @@ Pass an id, not a name or email.
 | `EKLUNDLABS_MONITORING_APP` | The `name` in package.json when started with npm, otherwise `nextjs` |
 | `EKLUNDLABS_MONITORING_ENV` | What the host says (Vercel, Netlify, Railway, Render), then `NODE_ENV` |
 | `EKLUNDLABS_MONITORING_RELEASE` | The commit the host deployed, if it says |
+| `EKLUNDLABS_MONITORING_LOGS` | `warn`. `all` keeps every console call, `false` none. |
 | `EKLUNDLABS_MONITORING_ENABLED` | `true`. Set to `false` to send nothing. |
 
 The same can be passed in code:

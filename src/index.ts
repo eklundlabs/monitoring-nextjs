@@ -1,6 +1,7 @@
 import { type MonitoringOptions, start } from './core.js';
 
 export { onRequestError, type MonitoringOptions } from './core.js';
+export type { LogCapture } from './logs.js';
 export { setUser } from './user.js';
 
 /**

@@ -2,6 +2,7 @@ import { SpanStatusCode, trace } from '@opentelemetry/api';
 import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { OTLPHttpJsonTraceExporter, registerOTel } from '@vercel/otel';
 import { detectSource } from './detect.js';
+import { captureConsole, type LogCapture, logCapture } from './logs.js';
 import { MonitoringSpanProcessor, openRoots } from './processor.js';
 import { VERSION } from './version.js';
 
@@ -23,6 +24,12 @@ export type MonitoringOptions = {
     release?: string;
     /** More OpenTelemetry instrumentations, such as Prisma's. */
     instrumentations?: Instrumentations;
+    /**
+     * Which console calls made during a request are kept with it: 'warn'
+     * (console.warn and console.error, the default), 'all' or false.
+     * Defaults to EKLUNDLABS_MONITORING_LOGS.
+     */
+    logs?: LogCapture;
     /** Set to false to turn monitoring off. Defaults to EKLUNDLABS_MONITORING_ENABLED. */
     enabled?: boolean;
 };
@@ -86,6 +93,8 @@ export async function start(options: MonitoringOptions, runtimeInstrumentations:
             fetch: { ignoreUrls: [`${url}/ingest`] },
         },
     });
+
+    captureConsole(logCapture(options.logs, env));
 }
 
 type RequestErrorContext = {
