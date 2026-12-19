@@ -83,7 +83,9 @@ export async function start(options: MonitoringOptions, runtimeInstrumentations:
         'deployment.environment.name': source.env,
         'eklundlabs.package': `monitoring-nextjs@${VERSION}`,
     };
-    if (source.release) attributes['service.version'] = source.release;
+    // Monitoring reads only this attribute: @vercel/otel fills service.version
+    // with Vercel's deploy id by itself, which is no release you chose
+    if (source.release) attributes['eklundlabs.release'] = source.release;
     if (source.region) attributes['cloud.region'] = source.region;
     if (source.host) attributes['host.name'] = source.host;
 
