@@ -49,6 +49,7 @@ async function ping(dir: string, url: string, key: string): Promise<number> {
                 node: process.versions.node,
                 next: nextVersion(dir),
                 package: VERSION,
+                sdk: `monitoring-nextjs@${VERSION}`,
             }),
             signal: AbortSignal.timeout(6000),
         });
