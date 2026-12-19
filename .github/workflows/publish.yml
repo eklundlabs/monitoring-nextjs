@@ -1,0 +1,39 @@
+# Stages a release on npm when a version tag such as v0.3.0 is pushed. npm
+# trusts this workflow (trusted publishing), so no npm token is stored
+# anywhere. The version goes live once a maintainer approves it with 2FA on
+# npmjs.com, under Staged Packages.
+name: Publish
+
+on:
+    push:
+        tags:
+            - 'v*'
+
+permissions:
+    id-token: write # lets npm verify the publish came from this workflow
+    contents: read
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v6
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: '24'
+                  registry-url: 'https://registry.npmjs.org'
+                  package-manager-cache: false
+            - name: Check that the tag matches the version in package.json
+              run: |
+                  version=$(node -p "require('./package.json').version")
+                  if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+                      echo "Tag $GITHUB_REF_NAME does not match package.json version $version"
+                      exit 1
+                  fi
+                  grep -q "VERSION = '$version'" src/version.ts || { echo "src/version.ts is not $version"; exit 1; }
+            # staged publishing needs npm 11.15 or later
+            - run: npm install -g npm@latest
+            - run: npm ci
+            - run: npm test
+            - run: npm run build
+            - run: npm stage publish --access public
