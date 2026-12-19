@@ -20,7 +20,11 @@ export type MonitoringOptions = {
     app?: string;
     /** Defaults to EKLUNDLABS_MONITORING_ENV, then what the host says, then NODE_ENV. */
     env?: string;
-    /** Usually a commit. Defaults to EKLUNDLABS_MONITORING_RELEASE, then what the host says. */
+    /**
+     * The version of your code, such as a commit or "2.3.12". Monitoring creates
+     * the release the first time it sees it. Defaults to
+     * EKLUNDLABS_MONITORING_RELEASE; without either there are no releases.
+     */
     release?: string;
     /** More OpenTelemetry instrumentations, such as Prisma's. */
     instrumentations?: Instrumentations;

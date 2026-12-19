@@ -18,7 +18,7 @@ describe('detectSource', () => {
         expect(detectSource({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_SHA: 'abc', VERCEL_REGION: 'arn1', NODE_ENV: 'production' })).toEqual({
             app: 'nextjs',
             env: 'preview',
-            release: 'abc',
+            release: undefined,
             region: 'arn1',
             host: undefined,
         });
@@ -27,7 +27,7 @@ describe('detectSource', () => {
     it('reads Netlify', () => {
         expect(detectSource({ CONTEXT: 'deploy-preview', COMMIT_REF: 'def', AWS_REGION: 'eu-north-1' })).toMatchObject({
             env: 'deploy-preview',
-            release: 'def',
+            release: undefined,
             region: 'eu-north-1',
         });
     });
@@ -35,13 +35,13 @@ describe('detectSource', () => {
     it('reads Render and Fly', () => {
         expect(detectSource({ RENDER: 'true', IS_PULL_REQUEST: 'true', RENDER_GIT_COMMIT: 'r1', RENDER_INSTANCE_ID: 'srv-1' })).toMatchObject({
             env: 'preview',
-            release: 'r1',
+            release: undefined,
             host: 'srv-1',
         });
         expect(detectSource({ FLY_REGION: 'arn', FLY_MACHINE_ID: 'm-1', FLY_IMAGE_REF: 'registry.fly.io/shop:deployment-1' })).toMatchObject({
             region: 'arn',
             host: 'm-1',
-            release: 'registry.fly.io/shop:deployment-1',
+            release: undefined,
         });
     });
 

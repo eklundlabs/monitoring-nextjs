@@ -74,7 +74,7 @@ Pass an id, not a name or email.
 | `EKLUNDLABS_MONITORING_URL` | `https://monitoring.eklundlabs.dev` |
 | `EKLUNDLABS_MONITORING_APP` | The `name` in package.json when started with npm, otherwise `nextjs` |
 | `EKLUNDLABS_MONITORING_ENV` | What the host says (Vercel, Netlify, Railway, Render), then `NODE_ENV` |
-| `EKLUNDLABS_MONITORING_RELEASE` | The commit the host deployed, if it says |
+| `EKLUNDLABS_MONITORING_RELEASE` | None. The version of your code, such as a commit. Monitoring creates the release the first time it sees it |
 | `EKLUNDLABS_MONITORING_LOGS` | `warn`. `all` keeps every console call, `false` none. |
 | `EKLUNDLABS_MONITORING_ENABLED` | `true`. Set to `false` to send nothing. |
 

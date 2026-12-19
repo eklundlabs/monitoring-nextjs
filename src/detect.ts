@@ -23,7 +23,7 @@ function pick(env: Env, names: string[]): string | undefined {
 /**
  * Which app this is, in which environment, which release and where it runs.
  * Set the EKLUNDLABS_MONITORING_* variables to choose; otherwise they are read
- * from what the host provides. Nothing here depends on a particular host:
+ * from what the host provides, except the release, which only you set. Nothing here depends on a particular host:
  * each one only fills in what it happens to know.
  */
 export function detectSource(env: Env): Source {
@@ -41,17 +41,8 @@ export function detectSource(env: Env): Source {
             renderEnv ??
             pick(env, ['NODE_ENV']) ??
             'production',
-        release: pick(env, [
-            'EKLUNDLABS_MONITORING_RELEASE',
-            'VERCEL_GIT_COMMIT_SHA',
-            'COMMIT_REF', // Netlify
-            'RAILWAY_GIT_COMMIT_SHA',
-            'RENDER_GIT_COMMIT',
-            'CF_PAGES_COMMIT_SHA',
-            'SOURCE_VERSION', // Heroku
-            'FLY_IMAGE_REF',
-            'GITHUB_SHA',
-        ]),
+        // never read from the host: a release is only what you set yourself
+        release: pick(env, ['EKLUNDLABS_MONITORING_RELEASE']),
         region: pick(env, ['EKLUNDLABS_MONITORING_REGION', 'VERCEL_REGION', 'FLY_REGION', 'RAILWAY_REPLICA_REGION', 'AWS_REGION']),
         host: pick(env, ['EKLUNDLABS_MONITORING_HOST', 'FLY_MACHINE_ID', 'RAILWAY_REPLICA_ID', 'RENDER_INSTANCE_ID', 'HOSTNAME']),
     };
