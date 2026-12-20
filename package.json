@@ -1,6 +1,6 @@
 {
     "name": "@eklundlabs/monitoring-nextjs",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "Send a Next.js app's requests, queries and errors to Eklund Labs Monitoring",
     "license": "MIT",
     "repository": {

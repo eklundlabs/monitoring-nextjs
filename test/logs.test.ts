@@ -80,6 +80,59 @@ describe('record', () => {
     });
 });
 
+/** Runs fn inside a request span and returns every event of the trace. */
+function eventsInRequest(fn: () => void): Array<Record<string, unknown>> {
+    const request = tracer().startSpan('GET /', { kind: SpanKind.SERVER });
+    context.with(trace.setSpan(context.active(), request), fn);
+    request.end();
+
+    return exporter.getFinishedSpans().flatMap((span) => span.events.map((event) => ({ name: event.name, ...event.attributes })));
+}
+
+describe('errors on the console', () => {
+    it('keeps a caught error that is logged as an exception, not as text', () => {
+        const error = new TypeError('Sync failed for user 4821');
+
+        expect(eventsInRequest(() => record('error', ['Bulk push failed', error]))).toEqual([
+            { name: 'exception', 'exception.type': 'TypeError', 'exception.message': 'Sync failed for user 4821', 'exception.stacktrace': error.stack },
+        ]);
+    });
+
+    it('knows an error from another realm, as the edge runtime throws them', () => {
+        const foreign = { name: 'RangeError', message: 'Edge handler failed', stack: 'RangeError: Edge handler failed\n    at handler (edge.js:1:1)' };
+
+        expect(eventsInRequest(() => record('error', ['⨯', foreign]))).toEqual([
+            { name: 'exception', 'exception.type': 'RangeError', 'exception.message': 'Edge handler failed', 'exception.stacktrace': foreign.stack },
+        ]);
+    });
+
+    it('names an error by its name, not its code', () => {
+        const [event] = eventsInRequest(() => record('error', [new DOMException('The operation was aborted due to timeout', 'TimeoutError')]));
+
+        expect(event['exception.type']).toBe('TimeoutError');
+    });
+
+    it('keeps what Next.js prints for a thrown value that is no Error as an exception', () => {
+        const expected = [{ name: 'exception', 'exception.type': 'Error', 'exception.message': 'a plain string was thrown' }];
+
+        expect(eventsInRequest(() => record('error', [' \u001b[31m⨯\u001b[39m', 'a plain string was thrown']))).toEqual(expected);
+        exporter.reset();
+        expect(eventsInRequest(() => record('error', ['⨯ a plain string was thrown']))).toEqual(expected);
+    });
+
+    it('leaves a warning with an error, and an error without one, as log lines', () => {
+        const events = eventsInRequest(() => {
+            record('warning', ['retrying', new Error('timeout')]);
+            record('error', ['Bulk push failed: timeout']);
+        });
+
+        expect(events.map((event) => [event.name, event['log.level']])).toEqual([
+            ['log', 'warning'],
+            ['log', 'error'],
+        ]);
+    });
+});
+
 describe('format', () => {
     it('reads console arguments as Node prints them', () => {
         expect(format(['user %s has %d items', 'ada', '3', { extra: true }])).toBe('user ada has 3 items {"extra":true}');

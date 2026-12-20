@@ -2,6 +2,7 @@ import { SpanStatusCode, trace } from '@opentelemetry/api';
 import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { OTLPHttpJsonTraceExporter, registerOTel } from '@vercel/otel';
 import { detectSource } from './detect.js';
+import { exceptionAttributes } from './errors.js';
 import { captureConsole, type LogCapture, logCapture } from './logs.js';
 import { MonitoringSpanProcessor, openRoots } from './processor.js';
 import { VERSION } from './version.js';
@@ -127,9 +128,9 @@ export async function onRequestError(
         return;
     }
 
-    const exception = error instanceof Error ? error : new Error(String(error));
-    span.recordException(exception);
-    span.setStatus({ code: SpanStatusCode.ERROR, message: exception.message });
+    const attributes = exceptionAttributes(error);
+    span.addEvent('exception', attributes);
+    span.setStatus({ code: SpanStatusCode.ERROR, message: String(attributes['exception.message']) });
 
     const root = openRoots().get(span.spanContext().traceId) ?? span;
     root.setAttribute('eklundlabs.route_type', context.routeType);

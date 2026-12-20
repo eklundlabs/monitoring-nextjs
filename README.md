@@ -48,9 +48,15 @@ steps 2 to 4.
 - Queries made with `pg` or `mysql2`, and so with Drizzle, Kysely or Knex on top of them.
 - Outgoing `fetch` calls, without their query strings.
 - Work in `after()`, as part of the request it belongs to.
+- Errors you catch and log with `console.error('Sync failed', error)`, promises that
+  reject with nobody waiting for them, and errors in `after()`: each is kept as an error
+  with its type and stack, like one that was thrown.
 - `console.warn` and `console.error` during a request, as that request's logs. A request
   keeps 100 lines of at most 1,000 characters each. With `logs: 'all'`, `console.log`,
   `console.info` and `console.debug` are kept too. The console prints as before.
+
+Not recorded: errors in the browser, and anything logged or thrown outside a request,
+such as at startup or in a timer.
 
 On serverless hosts the data is sent when each request is done, through the host's
 `waitUntil`, so it isn't lost when the function is frozen.

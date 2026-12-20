@@ -103,6 +103,17 @@ describe('request helpers', () => {
         expect(root.attributes['eklundlabs.router_kind']).toBe('App Router');
     });
 
+    it('records a thrown value that is no Error without a made-up stack', async () => {
+        const request = tracer().startSpan('GET /api', { kind: SpanKind.SERVER });
+
+        await context.with(trace.setSpan(context.active(), request), () =>
+            onRequestError('a plain string', { path: '/api', method: 'GET', headers: {} }, { routerKind: 'App Router', routePath: '/api', routeType: 'route' }),
+        );
+        request.end();
+
+        expect(exporter.getFinishedSpans()[0].events[0].attributes).toEqual({ 'exception.type': 'Error', 'exception.message': 'a plain string' });
+    });
+
     it('puts the user on the request span, wherever it is called from', () => {
         const request = tracer().startSpan('GET /account', { kind: SpanKind.SERVER });
 
