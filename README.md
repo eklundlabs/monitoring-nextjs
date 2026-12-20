@@ -45,6 +45,12 @@ steps 2 to 4.
 - Every request with its route, status and duration, also behind middleware.
 - Errors in pages, layouts, route handlers, server actions and middleware, through
   Next.js's `onRequestError`.
+- The code around the lines of your own code in an error's stack trace, five lines each
+  way for up to eight of them, so the issue shows what failed. It is read from the source maps Next.js writes next to the server's
+  files: a Turbopack build has them, and a webpack build does with
+  `experimental.serverSourceMaps` on. Not on the edge runtime, which can't read files.
+  A production build inlines small functions, and a call that was inlined has no place of
+  its own in the source map: such frames go without code, and the line that threw keeps it.
 - Queries made with `pg` or `mysql2`, and so with Drizzle, Kysely or Knex on top of them.
 - Outgoing `fetch` calls, without their query strings.
 - Work in `after()`, as part of the request it belongs to.

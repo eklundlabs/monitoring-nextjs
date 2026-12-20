@@ -1,4 +1,5 @@
 import { type MonitoringOptions, start } from './core.js';
+import { setSourceReader } from './errors.js';
 
 export { onRequestError, type MonitoringOptions } from './core.js';
 export type { LogCapture } from './logs.js';
@@ -30,8 +31,16 @@ async function nodeInstrumentations() {
  * }
  * ```
  */
-export function registerMonitoring(options: MonitoringOptions = {}): Promise<void> {
-    return start(options, process.env.NEXT_RUNTIME === 'edge' ? async () => [] : nodeInstrumentations);
+export async function registerMonitoring(options: MonitoringOptions = {}): Promise<void> {
+    if (process.env.NEXT_RUNTIME === 'edge') {
+        return start(options, async () => []);
+    }
+
+    // errors come with the code around the line that threw
+    const { sourcesAround } = await import('./source.js');
+    setSourceReader(sourcesAround);
+
+    return start(options, nodeInstrumentations);
 }
 
 /**
